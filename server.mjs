@@ -248,7 +248,11 @@ const server = createServer(async (req, res) => {
         const data = await body(req); const combined = { ...taskFromRow(oldRow), ...data }; const invalid = validateTask(combined); if (invalid) return error(res, 400, invalid);
         const values = taskValues(combined, taskFromRow(oldRow));
         db.prepare(`UPDATE tasks SET title=@title,description=@description,project=@project,status=@status,priority=@priority,due=@due,
-          progress=@progress,updated_at=@updated_at WHERE id=@id AND user_id=@user_id`).run({ ...values, id, user_id: user.id, updated_at: new Date().toISOString() });
+          progress=@progress,updated_at=@updated_at WHERE id=@id AND user_id=@user_id`).run({
+          title: values.title, description: values.description, project: values.project, status: values.status,
+          priority: values.priority, due: values.due, progress: values.progress,
+          id, user_id: user.id, updated_at: new Date().toISOString(),
+        });
         const task = taskFromRow(db.prepare('SELECT * FROM tasks WHERE id=? AND user_id=?').get(id, user.id));
         publish(user.id, { type: 'tasks.changed' });
         return json(res, 200, { task });
